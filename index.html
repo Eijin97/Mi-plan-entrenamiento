@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Mi Plan Basic-Fit</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2434;
+      --border: #28344a;
+      --text: #eef3fb;
+      --muted: #93a3bd;
+      --accent: #ff6a00;
+      --accent-soft: rgba(255, 106, 0, 0.15);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.15);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    header p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .day-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
+    .day-bar::-webkit-scrollbar { display: none; }
+    .day-btn { flex: 1 0 auto; border: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 9px 12px; border-radius: 12px; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+    .day-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    .card.done { border-color: rgba(34, 197, 94, 0.5); }
+    .ex-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .ex-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ex-title { font-weight: 700; font-size: 1rem; }
+    .play-btn { border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .check-btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 6px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .card.done .check-btn { background: var(--ok-soft); border-color: var(--ok); color: #86efac; }
+    .inputs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; color: var(--muted); }
+    input, select, textarea { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; font-size: 0.92rem; }
+    .sets-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .set-pill { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; font-size: 0.76rem; color: var(--muted); }
+    .set-pill strong { color: var(--text); display: block; font-size: 0.86rem; }
+    .coach-note { margin-top: 10px; font-size: 0.8rem; color: #cbd5e1; background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--accent); padding: 7px 10px; border-radius: 0 8px 8px 0; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+    .kpi span { font-size: 0.78rem; color: var(--muted); display: block; }
+    .kpi strong { font-size: 1.35rem; margin-top: 4px; display: block; }
+    .delta-pos { color: #86efac; }
+    .delta-neg { color: #fca5a5; }
+    .row-inline { display: flex; gap: 8px; margin-top: 8px; }
+    .btn { border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; background: var(--accent); color: #fff; }
+    .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .stat-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .stat-item:last-child { border-bottom: 0; }
+    .badge-ok { color: #86efac; font-weight: 700; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--border); padding: 6px 4px env(safe-area-inset-bottom); }
+    .nav button { background: none; border: 0; color: var(--muted); padding: 8px 4px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+    .nav button.active { color: var(--accent); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; max-width: 480px; width: 100%; }
+    .modal h3 { margin: 0 0 8px; }
+    .modal p { margin: 0 0 10px; font-size: 0.9rem; color: #cbd5e1; line-height: 1.45; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mi Plan Basic-Fit</h1>
+    <p id="header-sub">Torso / Pierna · 175 cm · 106 kg base · Sin impacto en rodilla</p>
+  </header>
+
+  <main id="app"></main>
+
+  <nav class="nav">
+    <button type="button" data-tab="train" class="active">Entreno</button>
+    <button type="button" data-tab="stats">Estadísticas</button>
+    <button type="button" data-tab="plan">Planning</button>
+    <button type="button" data-tab="nutri">Nutrición</button>
+  </nav>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h3 id="modal-title">Ejercicio</h3>
+      <p id="modal-body"></p>
+      <div class="modal-actions">
+        <a id="modal-yt" class="btn" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Ver Short en YouTube</a>
+        <button type="button" class="btn secondary" id="modal-close">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "mi_plan_basic_fit_v1";
+      var memoryStorage = {};
+
+      function readStorage(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return memoryStorage[key] || null; }
+      }
+      function writeStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (e) { memoryStorage[key] = value; }
+      }
+      function cloneData(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+      var GUIDES = {
+        "Press de banca con mancuernas": "Postura: escápulas juntas y pies firmes. Ejecución: baja en 2-3 s a 45° del torso y sube sin chocar mancuernas. Evita: abrir codos a 90°.",
+        "Remo en polea baja": "Postura: torso ligeramente inclinado, pecho arriba. Ejecución: tira con los codos hacia las costillas. Evita: balancearte con la zona lumbar.",
+        "Press militar con mancuernas": "Postura: glúteos y abdomen firmes. Ejecución: empuja en ligera diagonal sobre la cabeza. Evita: arquear la espalda baja.",
+        "Jalón al pecho": "Postura: agarre algo más ancho que hombros. Ejecución: lleva la barra a la clavícula sacando pecho. Evita: tirar por detrás del cuello.",
+        "Curl de bíceps con mancuernas": "Postura: codos pegados a las costillas. Ejecución: sube supinando sin impulso. Evita: lanzar el torso.",
+        "Extensión de tríceps en polea": "Postura: codos fijos a los lados. Ejecución: extiende abajo controlando 1 s. Evita: adelantar los hombros.",
+        "Prensa inclinada de piernas": "Postura: espalda y glúteos pegados al respaldo. Ejecución: baja hasta 90° de rodilla y empuja con talón medio. Evita: bloquear rodillas arriba.",
+        "Peso muerto rumano con mancuernas": "Postura: rodillas semi-extendidas. Ejecución: empuja cadera atrás hasta notar femoral y sube apretando glúteos. Evita: redondear la lumbar.",
+        "Curl femoral tumbado o sentado": "Postura: cadera bien pegada. Ejecución: flexiona a tope y vuelve lento. Evita: despegar la pelvis.",
+        "Gemelos en prensa": "Postura: punteras en el borde inferior. Ejecución: pausa 1 s abajo y sube arriba. Evita: rebotar.",
+        "Plancha abdominal": "Postura: antebrazos bajo hombros. Ejecución: costillas cerradas y glúteo apretado. Evita: dejar caer la cadera.",
+        "Press inclinado en máquina": "Postura: respaldo a 30-45°. Ejecución: empuja controlado sin despegar hombros. Evita: rebotar al final.",
+        "Remo con apoyo al pecho en máquina": "Postura: pecho firme en el cojín. Ejecución: junta escápulas atrás. Evita: encoger trapecios.",
+        "Elevaciones laterales con mancuernas": "Postura: ligera inclinación del tronco. Ejecución: sube hasta altura de hombros. Evita: subir con trapecio.",
+        "Facepull en polea": "Postura: cuerda a altura de cara. Ejecución: tira separando manos hacia las orejas. Evita: inclinar el cuerpo atrás.",
+        "Curl martillo": "Postura: palmas enfrentadas. Ejecución: sube controlado sin balanceo. Evita: girar muñecas.",
+        "Extensión de tríceps en cuerda": "Postura: codos fijos. Ejecución: abre la cuerda al final. Evita: mover el hombro.",
+        "Sentadilla hack o prensa": "Postura: pies cómodos y estables. Ejecución: baja sin dolor de rodilla. Evita: que las rodillas colapsen hacia dentro.",
+        "Hip thrust en máquina": "Postura: escápulas apoyadas. Ejecución: extiende cadera sin hiperextender lumbar. Evita: mirar al techo.",
+        "Extensión de cuádriceps": "Postura: eje de rodilla alineado. Ejecución: sube suave y frena la bajada. Evita: tirar con dolor articular.",
+        "Aductores en máquina": "Postura: espalda apoyada. Ejecución: junta con control. Evita: golpes secos.",
+        "Crunch abdominal en máquina": "Postura: cinturón firme. Ejecución: enrolla costillas hacia pelvis. Evita: tirar con el cuello."
+      };
+
+      var DEFAULT_STATE = {
+        tab: "train",
+        day: "Lun",
+        weightsLog: [{ date: new Date().toISOString().slice(0, 10), kg: 106 }],
+        strengthHistory: {},
+        plan: {
+          Lun: { label: "Torso A · Base", exercises: [
+            { id: "l1", name: "Press de banca con mancuernas", scheme: "piramid", targetKg: 30, realKg: "", realReps: "12-10-8", done: false, note: "Si completas las 8 reps de S3 con margen, sube +2 kg la próxima semana." },
+            { id: "l2", name: "Remo en polea baja", scheme: "machine", targetKg: 55, realKg: "", realReps: "12-10-10", done: false, note: "Pausa de 1 s apretando escápulas." },
+            { id: "l3", name: "Press militar con mancuernas", scheme: "piramid", targetKg: 22, realKg: "", realReps: "12-10-8", done: false, note: "Mantén core firme; sin forzar hombro." },
+            { id: "l4", name: "Jalón al pecho", scheme: "machine", targetKg: 60, realKg: "", realReps: "12-10-10", done: false, note: "No te dejes caer hacia atrás." },
+            { id: "l5", name: "Curl de bíceps con mancuernas", scheme: "acc", targetKg: 14, realKg: "", realReps: "12-12-12", done: false, note: "Controla la bajada en 2-3 s." },
+            { id: "l6", name: "Extensión de tríceps en polea", scheme: "acc", targetKg: 25, realKg: "", realReps: "12-12-12", done: false, note: "Codos pegados al cuerpo." }
+          ]},
+          Mar: { label: "Pierna A · Sin impacto", exercises: [
+            { id: "m1", name: "Prensa inclinada de piernas", scheme: "piramid", targetKg: 120, realKg: "", realReps: "12-10-8", done: false, note: "Sin zancadas ni búlgaras para cuidar rodilla." },
+            { id: "m2", name: "Peso muerto rumano con mancuernas", scheme: "piramid", targetKg: 28, realKg: "", realReps: "12-10-8", done: false, note: "Siente el estiramiento en isquios." },
+            { id: "m3", name: "Curl femoral tumbado o sentado", scheme: "machine", targetKg: 45, realKg: "", realReps: "12-10-10", done: false, note: "Movimiento limpio y sin tirones." },
+            { id: "m4", name: "Gemelos en prensa", scheme: "acc", targetKg: 90, realKg: "", realReps: "15-15-15", done: false, note: "Pausa breve abajo." },
+            { id: "m5", name: "Plancha abdominal", scheme: "acc", targetKg: 40, realKg: "", realReps: "40s-40s-40s", done: false, note: "Segundos por serie." }
+          ]},
+          Mié: { label: "Descanso activo · Paseo 30-40 min", exercises: [] },
+          Jue: { label: "Torso B · Hipertrofia", exercises: [
+            { id: "j1", name: "Press inclinado en máquina", scheme: "machine", targetKg: 60, realKg: "", realReps: "12-10-10", done: false, note: "Enfoque en pectoral superior." },
+            { id: "j2", name: "Remo con apoyo al pecho en máquina", scheme: "machine", targetKg: 55, realKg: "", realReps: "12-10-10", done: false, note: "Evita balanceo lumbar." },
+            { id: "j3", name: "Elevaciones laterales con mancuernas", scheme: "acc", targetKg: 10, realKg: "", realReps: "15-15-15", done: false, note: "Peso moderado, técnica limpia." },
+            { id: "j4", name: "Facepull en polea", scheme: "acc", targetKg: 20, realKg: "", realReps: "15-15-15", done: false, note: "Salud de hombro escapular." },
+            { id: "j5", name: "Curl martillo", scheme: "acc", targetKg: 16, realKg: "", realReps: "12-12-12", done: false, note: "Antebrazo y braquial." },
+            { id: "j6", name: "Extensión de tríceps en cuerda", scheme: "acc", targetKg: 25, realKg: "", realReps: "12-12-12", done: false, note: "Abre la cuerda al final." }
+          ]},
+          Vie: { label: "Pierna B · Cadena posterior", exercises: [
+            { id: "v1", name: "Sentadilla hack o prensa", scheme: "piramid", targetKg: 110, realKg: "", realReps: "12-10-8", done: false, note: "Si notas molestia en rodilla, reduce rango." },
+            { id: "v2", name: "Hip thrust en máquina", scheme: "machine", targetKg: 80, realKg: "", realReps: "12-10-10", done: false, note: "Pausa de 1 s arriba." },
+            { id: "v3", name: "Extensión de cuádriceps", scheme: "acc", targetKg: 35, realKg: "", realReps: "12-12-12", done: false, note: "Suave y controlada." },
+            { id: "v4", name: "Aductores en máquina", scheme: "acc", targetKg: 50, realKg: "", realReps: "15-15-15", done: false, note: "Estabilidad de cadera." },
+            { id: "v5", name: "Crunch abdominal en máquina", scheme: "acc", targetKg: 35, realKg: "", realReps: "15-15-15", done: false, note: "Exhala al contraer." }
+          ]},
+          Sáb: { label: "Descanso / Caminata libre", exercises: [] },
+          Dom: { label: "Descanso total", exercises: [] }
+        }
+      };
+
+      function loadState() {
+        try {
+          var raw = readStorage(STORAGE_KEY);
+          if (!raw) return cloneData(DEFAULT_STATE);
+          var parsed = JSON.parse(raw);
+          var mergedPlan = cloneData(DEFAULT_STATE.plan);
+          if (parsed && parsed.plan) {
+            Object.keys(parsed.plan).forEach(function (k) { mergedPlan[k] = parsed.plan[k]; });
+          }
+          return {
+            tab: parsed.tab || "train",
+            day: parsed.day || "Lun",
+            weightsLog: Array.isArray(parsed.weightsLog) && parsed.weightsLog.length ? parsed.weightsLog : cloneData(DEFAULT_STATE.weightsLog),
+            strengthHistory: parsed.strengthHistory || {},
+            plan: mergedPlan
+          };
+        } catch (e) {
+          return cloneData(DEFAULT_STATE);
+        }
+      }
+
+      var state = loadState();
+      function saveState() { writeStorage(STORAGE_KEY, JSON.stringify(state)); }
+      function roundHalf(v) { return Math.round(v * 2) / 2; }
+
+      function getSets(ex) {
+        var base = Number(ex.realKg || ex.targetKg || 0);
+        if (ex.name === "Plancha abdominal") return [{ label: "S1 · 30-40s", kg: "Base" }, { label: "S2 · 30-40s", kg: "Firme" }, { label: "S3 · 30-40s", kg: "Máx" }];
+        if (ex.scheme === "piramid") return [{ label: "S1 · 12 reps (70%)", kg: roundHalf(base * 0.7) + " kg" }, { label: "S2 · 10 reps (80%)", kg: roundHalf(base * 0.8) + " kg" }, { label: "S3 · 8 reps (90%)", kg: roundHalf(base * 0.9) + " kg" }];
+        if (ex.scheme === "machine") return [{ label: "S1 · 12 reps (75%)", kg: roundHalf(base * 0.75) + " kg" }, { label: "S2 · 10 reps (85%)", kg: roundHalf(base * 0.85) + " kg" }, { label: "S3 · 10 reps (90%)", kg: roundHalf(base * 0.9) + " kg" }];
+        return [{ label: "S1 · 12-15 (80%)", kg: roundHalf(base * 0.8) + " kg" }, { label: "S2 · 12-15 (85%)", kg: roundHalf(base * 0.85) + " kg" }, { label: "S3 · 12-15 (85%)", kg: roundHalf(base * 0.85) + " kg" }];
+      }
+
+      function recordStrength(name, kg) {
+        var val = Number(kg);
+        if (!val || val <= 0) return;
+        if (!state.strengthHistory[name]) state.strengthHistory[name] = { first: val, max: val };
+        else if (val > state.strengthHistory[name].max) state.strengthHistory[name].max = val;
+      }
+
+      function openGuide(name) {
+        var text = GUIDES[name] || "Postura neutra, control en la bajada (2-3 s) y sin tirones articulares.";
+        document.getElementById("modal-title").textContent = name;
+        document.getElementById("modal-body").textContent = text;
+        document.getElementById("modal-yt").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(name + " tecnica short");
+        document.getElementById("modal").classList.add("open");
+      }
+
+      function renderSvgLine(values, stroke) {
+        var color = stroke || "#ff6a00";
+        if (!values.length) return '<p class="muted">Sin registros todavía.</p>';
+        if (values.length === 1) return '<p class="muted">Primer registro: <strong>' + values[0] + ' kg</strong>. Añade otro para ver la curva.</p>';
+        var w = 520, h = 130, pad = 16, min = Math.min.apply(null, values), max = Math.max.apply(null, values), span = max - min || 1;
+        var pts = values.map(function (v, i) {
+          var x = pad + (i / (values.length - 1)) * (w - pad * 2);
+          var y = h - pad - ((v - min) / span) * (h - pad * 2);
+          return x.toFixed(1) + "," + y.toFixed(1);
+        }).join(" ");
+        return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;"><polyline fill="none" stroke="' + color + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '" /></svg>';
+      }
+
+      function renderTrain() {
+        var days = Object.keys(state.plan), dayObj = state.plan[state.day];
+        var html = '<div class="day-bar">' + days.map(function (d) { return '<button type="button" class="day-btn ' + (d === state.day ? "active" : "") + '" data-day="' + d + '">' + d + '</button>'; }).join("") + '</div>';
+        html += '<div class="card"><strong>' + state.day + '</strong> · <span class="muted">' + dayObj.label + '</span></div>';
+        if (!dayObj.exercises.length) return html + '<div class="card"><p class="muted" style="margin:0;">Día de recuperación.</p></div>';
+        return html + dayObj.exercises.map(function (ex, idx) {
+          return '<div class="card ' + (ex.done ? "done" : "") + '"><div class="ex-top"><div class="ex-title-wrap"><span class="ex-title">' + (idx + 1) + ". " + ex.name + '</span><button type="button" class="play-btn" data-guide="' + ex.name.replace(/"/g, "&quot;") + '">▶ Técnica</button></div><button type="button" class="check-btn" data-toggle="' + idx + '">' + (ex.done ? "✓ Hecho" : "Marcar") + '</button></div><div class="inputs-grid"><label class="field">Ref. / Obj. (kg)<input type="number" step="0.5" data-field="targetKg" data-idx="' + idx + '" value="' + (ex.targetKg != null ? ex.targetKg : "") + '" /></label><label class="field">Peso real (kg)<input type="number" step="0.5" data-field="realKg" data-idx="' + idx + '" value="' + (ex.realKg != null ? ex.realKg : "") + '" /></label><label class="field">Reps / Notas<input type="text" data-field="realReps" data-idx="' + idx + '" value="' + (ex.realReps != null ? ex.realReps : "") + '" /></label></div><div class="sets-row">' + getSets(ex).map(function (s) { return '<div class="set-pill">' + s.label + '<strong>' + s.kg + '</strong></div>'; }).join("") + '</div><div class="coach-note">' + (ex.note || "") + '</div></div>';
+        }).join("");
+      }
+
+      function renderStats() {
+        var logs = state.weightsLog, firstKg = logs[0] ? logs[0].kg : 106, lastKg = logs[logs.length - 1] ? logs[logs.length - 1].kg : 106;
+        var diff = (lastKg - firstKg).toFixed(1), cls = Number(diff) <= 0 ? "delta-pos" : "delta-neg";
+        var entries = Object.keys(state.strengthHistory).map(function (k) { return [k, state.strengthHistory[k]]; });
+        return '<div class="kpi-grid"><div class="kpi"><span>Peso actual</span><strong>' + lastKg + ' kg</strong></div><div class="kpi"><span>Cambio</span><strong class="' + cls + '">' + (Number(diff) > 0 ? "+" : "") + diff + ' kg</strong></div></div><div class="card"><strong>Evolución de peso</strong>' + renderSvgLine(logs.map(function (x) { return Number(x.kg); }), "#22c55e") + '<div class="row-inline"><input type="number" step="0.1" id="new-weight" placeholder="Ej. 105.2" /><button type="button" class="btn" id="add-weight">Guardar peso</button></div></div><div class="card"><strong>Baremo automático de fuerza</strong>' + (entries.length ? entries.map(function (p) { var g = (p[1].max - p[1].first).toFixed(1); return '<div class="stat-item"><div><strong>' + p[0] + '</strong><div class="muted">Inicio: ' + p[1].first + ' kg · Máx: ' + p[1].max + ' kg</div></div><span class="badge-ok">' + (Number(g) >= 0 ? "+" : "") + g + ' kg</span></div>'; }).join("") : '<p class="muted">Anota un peso real en Entreno para ver tu mejora.</p>') + '</div>';
+      }
+
+      function renderPlan() {
+        var dayObj = state.plan[state.day];
+        return '<div class="card"><strong>Editar planning (' + state.day + ')</strong><div class="row-inline"><select id="plan-day">' + Object.keys(state.plan).map(function (d) { return '<option value="' + d + '" ' + (d === state.day ? "selected" : "") + '>' + d + '</option>'; }).join("") + '</select><input type="text" id="plan-label" value="' + dayObj.label + '" /></div><div class="row-inline"><input type="text" id="new-ex-name" placeholder="Nuevo ejercicio" /><input type="number" id="new-ex-kg" placeholder="Kg" style="max-width:90px;" /><button type="button" class="btn" id="add-ex">Añadir</button></div></div><div class="card"><strong>Copia de seguridad (JSON)</strong><div class="row-inline"><button type="button" class="btn secondary" id="export-json">Exportar</button><button type="button" class="btn secondary" id="import-json">Importar</button></div><textarea id="json-box" rows="5" style="margin-top:8px;"></textarea></div>';
+      }
+
+      function renderNutri() {
+        var lastKg = state.weightsLog[state.weightsLog.length - 1] ? state.weightsLog[state.weightsLog.length - 1].kg : 106;
+        return '<div class="card"><strong>Objetivo orientativo (175 cm · ' + lastKg + ' kg)</strong><div class="kpi-grid"><div class="kpi"><span>Proteína</span><strong>~' + Math.round(lastKg * 1.7) + ' g</strong></div><div class="kpi"><span>Calorías base</span><strong>~' + Math.round(lastKg * 23) + ' kcal</strong></div></div></div>';
+      }
+
+      function render() {
+        var app = document.getElementById("app");
+        document.querySelectorAll(".nav button").forEach(function (b) { b.classList.toggle("active", b.dataset.tab === state.tab); });
+        if (state.tab === "train") app.innerHTML = renderTrain();
+        if (state.tab === "stats") app.innerHTML = renderStats();
+        if (state.tab === "plan") app.innerHTML = renderPlan();
+        if (state.tab === "nutri") app.innerHTML = renderNutri();
+      }
+
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        var navBtn = t.closest(".nav button");
+        if (navBtn) { state.tab = navBtn.dataset.tab; saveState(); render(); return; }
+        var dayBtn = t.closest(".day-btn");
+        if (dayBtn) { state.day = dayBtn.dataset.day; saveState(); render(); return; }
+        var playBtn = t.closest(".play-btn");
+        if (playBtn) { openGuide(playBtn.dataset.guide); return; }
+        var chkBtn = t.closest(".check-btn");
+        if (chkBtn) {
+          var ex = state.plan[state.day].exercises[Number(chkBtn.dataset.toggle)];
+          ex.done = !ex.done;
+          if (ex.done && ex.realKg) recordStrength(ex.name, ex.realKg);
+          saveState(); render(); return;
+        }
+        if (t.id === "add-weight") {
+          var v = Number(document.getElementById("new-weight").value);
+          if (!v) return;
+          state.weightsLog.push({ date: new Date().toISOString().slice(0, 10), kg: v });
+          saveState(); render(); return;
+        }
+        if (t.id === "add-ex") {
+          var name = document.getElementById("new-ex-name").value.trim();
+          var kg = Number(document.getElementById("new-ex-kg").value || 20);
+          if (!name) return;
+          state.plan[state.day].exercises.push({ id: "c_" + Date.now(), name: name, scheme: "machine", targetKg: kg, realKg: "", realReps: "12-10-10", done: false, note: "" });
+          saveState(); state.tab = "train"; render(); return;
+        }
+        if (t.id === "export-json") { document.getElementById("json-box").value = JSON.stringify(state); return; }
+        if (t.id === "import-json") {
+          try {
+            var p = JSON.parse(document.getElementById("json-box").value);
+            state = { tab: p.tab || "train", day: p.day || "Lun", weightsLog: Array.isArray(p.weightsLog) && p.weightsLog.length ? p.weightsLog : cloneData(DEFAULT_STATE.weightsLog), strengthHistory: p.strengthHistory || {}, plan: p.plan || cloneData(DEFAULT_STATE.plan) };
+            saveState(); render();
+          } catch (err) { alert("JSON no válido."); }
+        }
+      });
+
+      document.addEventListener("change", function (e) {
+        var t = e.target;
+        if (t.matches("input[data-field]")) {
+          var ex = state.plan[state.day].exercises[Number(t.dataset.idx)];
+          var f = t.dataset.field;
+          ex[f] = f === "realReps" ? t.value : (t.value === "" ? "" : Number(t.value));
+          if (f === "realKg" && ex.realKg) recordStrength(ex.name, ex.realKg);
+          saveState(); render();
+        } else if (t.id === "plan-day") {
+          state.day = t.value; saveState(); render();
+        } else if (t.id === "plan-label") {
+          state.plan[state.day].label = t.value; saveState();
+        }
+      });
+
+      document.getElementById("modal-close").addEventListener("click", function () { document.getElementById("modal").classList.remove("open"); });
+      document.getElementById("modal").addEventListener("click", function (e) { if (e.target.id === "modal") e.target.classList.remove("open"); });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
